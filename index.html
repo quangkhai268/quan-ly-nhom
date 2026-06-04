@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quản lý nhóm</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f5f4f0;
+  --surface: #ffffff;
+  --surface2: #f0eeea;
+  --border: rgba(0,0,0,0.08);
+  --border2: rgba(0,0,0,0.14);
+  --text: #1a1a18;
+  --text2: #6b6a66;
+  --text3: #9e9d99;
+  --green: #2d6a2a;
+  --green-bg: #eaf3e8;
+  --green-mid: #5a9e56;
+  --blue: #1a4f8a;
+  --blue-bg: #e6eef8;
+  --red: #8a2020;
+  --red-bg: #f5e6e6;
+  --amber: #7a4a10;
+  --amber-bg: #faf0e0;
+  --radius: 10px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.07), 0 1px 2px rgba(0,0,0,0.04);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Be Vietnam Pro', sans-serif; background: var(--bg); color: var(--text); font-size: 14px; display: flex; height: 100vh; overflow: hidden; }
+
+/* Sidebar */
+.sidebar { width: 220px; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; flex-shrink: 0; height: 100vh; }
+.sidebar-brand { padding: 20px 18px 16px; border-bottom: 1px solid var(--border); }
+.sidebar-brand h1 { font-size: 15px; font-weight: 600; color: var(--text); line-height: 1.3; }
+.sidebar-brand p { font-size: 11px; color: var(--text3); margin-top: 2px; }
+nav { padding: 10px 8px; flex: 1; }
+.nav-section { font-size: 10px; font-weight: 600; color: var(--text3); letter-spacing: 0.08em; text-transform: uppercase; padding: 10px 10px 4px; }
+.nav-item { display: flex; align-items: center; gap: 9px; padding: 8px 10px; border-radius: 7px; font-size: 13px; color: var(--text2); cursor: pointer; transition: all 0.15s; margin-bottom: 1px; }
+.nav-item:hover { background: var(--surface2); color: var(--text); }
+.nav-item.active { background: var(--green-bg); color: var(--green); font-weight: 500; }
+.nav-item svg { width: 16px; height: 16px; flex-shrink: 0; }
+.nav-badge { margin-left: auto; background: var(--red-bg); color: var(--red); font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 10px; }
+
+/* Main */
+.main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+.topbar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; }
+.topbar-left h2 { font-size: 16px; font-weight: 600; }
+.topbar-left p { font-size: 12px; color: var(--text3); margin-top: 1px; }
+.topbar-right { display: flex; gap: 8px; align-items: center; }
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 7px; border: 1px solid var(--border2); background: var(--surface); font-size: 13px; font-family: inherit; cursor: pointer; color: var(--text); transition: all 0.15s; font-weight: 500; }
+.btn:hover { background: var(--surface2); }
+.btn-primary { background: var(--green); color: #fff; border-color: var(--green); }
+.btn-primary:hover { background: #235420; }
+.btn-sm { padding: 4px 10px; font-size: 12px; }
+.btn-danger { background: var(--red-bg); color: var(--red); border-color: transparent; }
+.content { flex: 1; overflow-y: auto; padding: 20px 24px; }
+
+/* Stats */
+.stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+.stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow); }
+.stat-label { font-size: 11px; font-weight: 500; color: var(--text3); text-transform: uppercase; letter-spacing: 0.05em; }
+.stat-value { font-size: 28px; font-weight: 600; margin: 4px 0 2px; line-height: 1; }
+.stat-sub { font-size: 12px; color: var(--text3); }
+.stat-card.green .stat-value { color: var(--green); }
+.stat-card.blue .stat-value { color: var(--blue); }
+.stat-card.red .stat-value { color: var(--red); }
+
+/* Tabs */
+.tabs { display: flex; gap: 2px; background: var(--surface2); border-radius: 8px; padding: 3px; margin-bottom: 16px; width: fit-content; }
+.tab { padding: 6px 16px; border-radius: 6px; font-size: 13px; cursor: pointer; color: var(--text2); font-weight: 500; transition: all 0.15s; }
+.tab.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+
+/* Table */
+.table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+.table-header { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+.search-box { display: flex; align-items: center; gap: 8px; background: var(--surface2); border: 1px solid var(--border); border-radius: 7px; padding: 6px 12px; }
+.search-box input { border: none; background: transparent; font-family: inherit; font-size: 13px; color: var(--text); outline: none; width: 200px; }
+.search-box svg { width: 14px; height: 14px; color: var(--text3); flex-shrink: 0; }
+table { width: 100%; border-collapse: collapse; }
+thead th { text-align: left; padding: 10px 14px; font-size: 11px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.05em; background: var(--surface2); border-bottom: 1px solid var(--border); white-space: nowrap; }
+tbody tr { border-bottom: 1px solid var(--border); transition: background 0.1s; }
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: #fafaf8; }
+tbody td { padding: 11px 14px; font-size: 13px; vertical-align: middle; }
+.task-name { font-weight: 500; color: var(--text); }
+.task-note { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+/* Badge */
+.badge { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+.badge-done { background: var(--green-bg); color: var(--green); }
+.badge-doing { background: var(--blue-bg); color: var(--blue); }
+.badge-todo { background: var(--surface2); color: var(--text3); }
+.badge-late { background: var(--red-bg); color: var(--red); }
+.badge-mid { background: var(--amber-bg); color: var(--amber); }
+
+/* Avatar */
+.avatar { width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; flex-shrink: 0; }
+.avatar-row { display: flex; align-items: center; gap: 7px; }
+
+/* Progress */
+.prog-wrap { display: flex; align-items: center; gap: 8px; }
+.prog-bar { width: 70px; height: 5px; background: var(--surface2); border-radius: 3px; overflow: hidden; }
+.prog-fill { height: 100%; border-radius: 3px; background: var(--green-mid); transition: width 0.3s; }
+.prog-fill.late { background: var(--red); }
+.prog-pct { font-size: 12px; color: var(--text2); min-width: 28px; }
+
+/* Actions */
+.row-actions { display: flex; gap: 4px; opacity: 0; transition: opacity 0.15s; }
+tbody tr:hover .row-actions { opacity: 1; }
+.icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); cursor: pointer; color: var(--text2); transition: all 0.15s; }
+.icon-btn:hover { background: var(--surface2); color: var(--text); }
+
+/* Modal */
+.overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.35); display: none; align-items: center; justify-content: center; z-index: 100; backdrop-filter: blur(2px); }
+.overlay.open { display: flex; }
+.modal { background: var(--surface); border-radius: 14px; padding: 0; width: 520px; max-width: 95vw; box-shadow: 0 20px 60px rgba(0,0,0,0.15); animation: modalIn 0.2s ease; overflow: hidden; }
+@keyframes modalIn { from { opacity:0; transform: translateY(12px) scale(0.98); } to { opacity:1; transform: none; } }
+.modal-head { padding: 18px 22px 14px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.modal-head h3 { font-size: 15px; font-weight: 600; }
+.modal-body { padding: 18px 22px; display: flex; flex-direction: column; gap: 14px; }
+.modal-foot { padding: 14px 22px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; }
+.field { display: flex; flex-direction: column; gap: 5px; }
+.field label { font-size: 12px; font-weight: 600; color: var(--text2); }
+.field input, .field select, .field textarea {
+  font-family: inherit; font-size: 13px; padding: 8px 11px;
+  border: 1px solid var(--border2); border-radius: 7px; background: var(--surface);
+  color: var(--text); outline: none; transition: border 0.15s;
+}
+.field input:focus, .field select:focus, .field textarea:focus { border-color: var(--green-mid); }
+.field textarea { resize: vertical; min-height: 70px; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.range-wrap { display: flex; align-items: center; gap: 10px; }
+.range-wrap input[type=range] { flex: 1; accent-color: var(--green-mid); }
+.range-val { font-size: 13px; font-weight: 600; color: var(--green); min-width: 36px; }
+
+/* Empty & Loading */
+.empty-state { padding: 48px; text-align: center; color: var(--text3); }
+.empty-state svg { width: 40px; height: 40px; margin: 0 auto 12px; opacity: 0.4; display: block; }
+.loading { display: flex; align-items: center; justify-content: center; padding: 40px; gap: 10px; color: var(--text3); }
+.spinner { width: 20px; height: 20px; border: 2px solid var(--border2); border-top-color: var(--green-mid); border-radius: 50%; animation: spin 0.7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Toast */
+.toast-wrap { position: fixed; bottom: 20px; right: 20px; display: flex; flex-direction: column; gap: 8px; z-index: 999; }
+.toast { background: var(--text); color: #fff; padding: 10px 16px; border-radius: 8px; font-size: 13px; animation: toastIn 0.2s ease; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+.toast.success { background: var(--green); }
+.toast.error { background: var(--red); }
+@keyframes toastIn { from { opacity:0; transform: translateY(8px); } to { opacity:1; transform: none; } }
+
+/* Incident */
+.incident-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 10px; box-shadow: var(--shadow); display: flex; gap: 12px; }
+.incident-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 4px; flex-shrink: 0; }
+.incident-dot.cao { background: var(--red); }
+.incident-dot.trung { background: var(--amber); }
+.incident-dot.thap { background: var(--green-mid); }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 5px; } ::-webkit-scrollbar-track { background: transparent; } ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+/* Config banner */
+.config-banner { background: var(--amber-bg); border: 1px solid #e6b84a33; border-radius: var(--radius); padding: 12px 16px; margin-bottom: 16px; font-size: 13px; color: var(--amber); display: flex; align-items: center; gap: 8px; }
+.config-banner code { background: rgba(0,0,0,0.07); padding: 1px 6px; border-radius: 4px; font-size: 12px; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sidebar-brand">
+    <h1>Quản lý nhóm</h1>
+    <p id="today-date"></p>
+  </div>
+  <nav>
+    <div class="nav-section">Tổng quan</div>
+    <div class="nav-item active" data-page="dashboard" onclick="navigate(this)">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1" stroke-width="1.8"/><rect x="14" y="3" width="7" height="7" rx="1" stroke-width="1.8"/><rect x="3" y="14" width="7" height="7" rx="1" stroke-width="1.8"/><rect x="14" y="14" width="7" height="7" rx="1" stroke-width="1.8"/></svg>
+      Dashboard
+    </div>
+    <div class="nav-section" style="margin-top:8px">Công việc</div>
+    <div class="nav-item" data-page="tasks" onclick="navigate(this)">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="1.8" d="M9 11l3 3L22 4"/><path stroke-width="1.8" d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+      Công việc trọng tâm
+    </div>
+    <div class="nav-item" data-page="daily" onclick="navigate(this)">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" stroke-width="1.8"/><path stroke-width="1.8" d="M16 2v4M8 2v4M3 10h18"/></svg>
+      Việc hàng ngày
+    </div>
+    <div class="nav-item" data-page="assign" onclick="navigate(this)">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" stroke-width="1.8"/><path stroke-width="1.8" d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/><path stroke-width="1.8" d="M18 11l2 2 4-4" stroke-linecap="round"/></svg>
+      Giao việc
+      <span class="nav-badge" id="badge-overdue" style="display:none">!</span>
+    </div>
+    <div class="nav-section" style="margin-top:8px">Khác</div>
+    <div class="nav-item" data-page="incident" onclick="navigate(this)">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="1.8" d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13" stroke-width="1.8"/><line x1="12" y1="17" x2="12.01" y2="17" stroke-width="2.5"/></svg>
+      Sự cố hàng ngày
+    </div>
+    <div class="nav-item" data-page="members" onclick="navigate(this)">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="1.8" d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4" stroke-width="1.8"/><path stroke-width="1.8" d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+      Thành viên
+    </div>
+    <div class="nav-item" data-page="settings" onclick="navigate(this)" style="margin-top:auto">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" stroke-width="1.8"/><path stroke-width="1.8" d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      Cài đặt
+    </div>
+  </nav>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <h2 id="page-title">Dashboard</h2>
+      <p id="page-sub">Tổng quan hoạt động nhóm</p>
+    </div>
+    <div class="topbar-right">
+      <button class="btn btn-sm" onclick="refreshPage()">
+        <svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" d="M1 4v6h6M23 20v-6h-6"/><path stroke-width="2" d="M20.49 9A9 9 0 005.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 013.51 15"/></svg>
+        Làm mới
+      </button>
+      <button class="btn btn-primary btn-sm" id="btn-add" onclick="openAddModal()">
+        <svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19" stroke-width="2.5"/><line x1="5" y1="12" x2="19" y2="12" stroke-width="2.5"/></svg>
+        Thêm mới
+      </button>
+    </div>
+  </div>
+  <div class="content" id="content"></div>
+</div>
+
+<!-- MODAL ADD/EDIT -->
+<div class="overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <div class="modal-head">
+      <h3 id="modal-title">Thêm công việc</h3>
+      <button class="icon-btn" onclick="closeModal()">
+        <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18" stroke-width="2"/><line x1="6" y1="6" x2="18" y2="18" stroke-width="2"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="field">
+        <label>Tên công việc *</label>
+        <input type="text" id="f-name" placeholder="Mô tả công việc cần làm...">
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Đầu mối xử lý</label>
+          <input type="text" id="f-owner" placeholder="Tên thành viên">
+        </div>
+        <div class="field">
+          <label>Deadline</label>
+          <input type="date" id="f-deadline">
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Trạng thái</label>
+          <select id="f-status">
+            <option>Chưa làm</option>
+            <option>Đang làm</option>
+            <option>Hoàn thành</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Tiến độ: <span id="f-pct-val">0%</span></label>
+          <div class="range-wrap">
+            <input type="range" id="f-progress" min="0" max="100" step="5" value="0"
+              oninput="document.getElementById('f-pct-val').textContent=this.value+'%'">
+          </div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Ghi chú</label>
+        <textarea id="f-note" placeholder="Ghi chú thêm..."></textarea>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="closeModal()">Hủy</button>
+      <button class="btn btn-primary" onclick="saveTask()">
+        <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline stroke-width="2" points="17 21 17 13 7 13 7 21"/><polyline stroke-width="2" points="7 3 7 8 15 8"/></svg>
+        Lưu lại
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast-wrap" id="toasts"></div>
+
+<script>
+// ================================================================
+//  CẤU HÌNH — Thay YOUR_SCRIPT_URL bằng URL sau khi Deploy
+// ================================================================
+const API_URL = 'YOUR_SCRIPT_URL';
+// Ví dụ: 'https://script.google.com/macros/s/AKfy.../exec'
+
+const SHEET_MAP = {
+  tasks:   'Công việc trọng tâm',
+  daily:   'Công việc hàng ngày',
+  assign:  'Giao việc',
+};
+
+// ================================================================
+const COLORS = ['#4a7c3e','#2d5f8a','#8a4a1a','#6b2d8a','#2d7a6b'];
+let state = { page: 'dashboard', tasks: [], editRow: null, editSheet: null };
+
+// ---- INIT ----
+document.getElementById('today-date').textContent =
+  new Date().toLocaleDateString('vi-VN', {weekday:'long', day:'numeric', month:'numeric'});
+
+navigate(document.querySelector('.nav-item[data-page="dashboard"]'));
+
+// ---- NAVIGATION ----
+const PAGE_META = {
+  dashboard: { title: 'Dashboard',              sub: 'Tổng quan hoạt động nhóm' },
+  tasks:     { title: 'Công việc trọng tâm',    sub: 'Danh sách và tiến độ công việc' },
+  daily:     { title: 'Công việc hàng ngày',    sub: 'Theo dõi việc làm từng ngày' },
+  assign:    { title: 'Giao việc',              sub: 'Phân công và theo dõi' },
+  incident:  { title: 'Sự cố hàng ngày',        sub: 'Ghi nhận và xử lý sự cố' },
+  members:   { title: 'Thành viên',             sub: 'Danh sách thành viên nhóm' },
+  settings:  { title: 'Cài đặt',               sub: 'Cấu hình hệ thống' },
+};
+
+function navigate(el) {
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  el.classList.add('active');
+  const page = el.dataset.page;
+  state.page = page;
+  const meta = PAGE_META[page] || {};
+  document.getElementById('page-title').textContent = meta.title || page;
+  document.getElementById('page-sub').textContent   = meta.sub   || '';
+  document.getElementById('btn-add').style.display  =
+    ['tasks','daily','assign','incident'].includes(page) ? '' : 'none';
+  renderPage(page);
+}
+
+function refreshPage() { renderPage(state.page); }
+
+function renderPage(page) {
+  const c = document.getElementById('content');
+  if (page === 'dashboard')  renderDashboard(c);
+  else if (page === 'tasks') renderTasks(c, 'tasks');
+  else if (page === 'daily') renderTasks(c, 'daily');
+  else if (page === 'assign') renderTasks(c, 'assign');
+  else if (page === 'incident') renderIncidents(c);
+  else if (page === 'members')  renderMembers(c);
+  else if (page === 'settings') renderSettings(c);
+}
+
+// ---- API ----
+async function apiFetch(params) {
+  if (API_URL === 'YOUR_SCRIPT_URL') return null; // demo mode
+  try {
+    const url = API_URL + '?' + new URLSearchParams(params);
+    const res  = await fetch(url);
+    return await res.json();
+  } catch(e) { toast('Lỗi kết nối API', 'error'); return null; }
+}
+
+async function apiPost(payload) {
+  if (API_URL === 'YOUR_SCRIPT_URL') return { success: true }; // demo mode
+  try {
+    const res = await fetch(API_URL, {
+      method: 'POST', body: JSON.stringify(payload),
+      headers: { 'Content-Type': 'application/json' },
+    });
+    return await res.json();
+  } catch(e) { toast('Lỗi kết nối API', 'error'); return null; }
+}
+
+// ---- DEMO DATA ----
+const DEMO = {
+  dashboard: {
+    total: 24, done: 14, inProgress: 7, overdue: 3,
+    upcoming: [
+      { 'Công việc': 'Báo cáo kết quả Q2',        'Đầu mối xử lý': 'Minh',  'Deadline': '05/06/2026', '_overdue': false },
+      { 'Công việc': 'Review tài liệu kỹ thuật',  'Đầu mối xử lý': 'Lan',   'Deadline': '06/06/2026', '_overdue': false },
+      { 'Công việc': 'Họp sprint planning',        'Đầu mối xử lý': 'Hùng',  'Deadline': '07/06/2026', '_overdue': false },
+    ]
+  },
+  tasks: [
+    { _row:2, 'STT':1, 'Công việc':'Báo cáo kết quả Q2',       'Đầu mối xử lý':'Minh',  'Deadline':'05/06/2026', 'Cập nhật tiến độ':90, 'Trạng thái':'Đang làm',   '_overdue':false },
+    { _row:3, 'STT':2, 'Công việc':'Cập nhật tài liệu quy trình','Đầu mối xử lý':'Lan',  'Deadline':'01/06/2026', 'Cập nhật tiến độ':40, 'Trạng thái':'Đang làm',   '_overdue':true  },
+    { _row:4, 'STT':3, 'Công việc':'Triển khai module mới',     'Đầu mối xử lý':'Hùng',  'Deadline':'10/06/2026', 'Cập nhật tiến độ':100,'Trạng thái':'Hoàn thành', '_overdue':false },
+    { _row:5, 'STT':4, 'Công việc':'Họp review sprint',         'Đầu mối xử lý':'Minh',  'Deadline':'07/06/2026', 'Cập nhật tiến độ':0,  'Trạng thái':'Chưa làm',  '_overdue':false },
+    { _row:6, 'STT':5, 'Công việc':'Kiểm tra hệ thống backup',  'Đầu mối xử lý':'Thu',   'Deadline':'30/05/2026', 'Cập nhật tiến độ':60, 'Trạng thái':'Đang làm',   '_overdue':true  },
+  ],
+  members: [
+    { _row:2, 'Tên':'Minh', 'Chức vụ':'Trưởng nhóm',  'Email':'minh@company.com' },
+    { _row:3, 'Tên':'Lan',  'Chức vụ':'Dev',           'Email':'lan@company.com'  },
+    { _row:4, 'Tên':'Hùng', 'Chức vụ':'Dev',           'Email':'hung@company.com' },
+    { _row:5, 'Tên':'Thu',  'Chức vụ':'QA',            'Email':'thu@company.com'  },
+  ],
+  incidents: [
+    { _row:2, 'Mô tả':'Server phản hồi chậm',       'Người báo cáo':'Minh', 'Mức độ':'Cao',      'Trạng thái':'Đang xử lý', 'Thời gian':'04/06/2026 09:30' },
+    { _row:3, 'Mô tả':'Lỗi hiển thị trên Safari',   'Người báo cáo':'Thu',  'Mức độ':'Trung bình','Trạng thái':'Đã xử lý',   'Thời gian':'03/06/2026 14:10' },
+  ],
+};
+
+// ---- DASHBOARD ----
+async function renderDashboard(c) {
+  c.innerHTML = '<div class="loading"><div class="spinner"></div> Đang tải...</div>';
+  let data = await apiFetch({ action: 'getDashboard' });
+  if (!data) data = DEMO.dashboard;
+
+  if (data.overdue > 0) {
+    const badge = document.getElementById('badge-overdue');
+    badge.textContent = data.overdue; badge.style.display = '';
+  }
+
+  c.innerHTML = `
+  ${API_URL === 'YOUR_SCRIPT_URL' ? `
+    <div class="config-banner">
+      <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke-width="1.8"/><line x1="12" y1="8" x2="12" y2="12" stroke-width="2"/><line x1="12" y1="16" x2="12.01" y2="16" stroke-width="2.5"/></svg>
+      <span>Đang dùng dữ liệu mẫu. Thay <code>YOUR_SCRIPT_URL</code> trong script bằng URL Apps Script của bạn để kết nối thật.</span>
+    </div>` : ''}
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">Tổng công việc</div>
+      <div class="stat-value">${data.total}</div>
+      <div class="stat-sub">Tổng cộng</div>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-label">Hoàn thành</div>
+      <div class="stat-value">${data.done}</div>
+      <div class="stat-sub">${Math.round(data.done/data.total*100)||0}% tổng việc</div>
+    </div>
+    <div class="stat-card blue">
+      <div class="stat-label">Đang xử lý</div>
+      <div class="stat-value">${data.inProgress}</div>
+      <div class="stat-sub">Đang tiến hành</div>
+    </div>
+    <div class="stat-card red">
+      <div class="stat-label">Quá deadline</div>
+      <div class="stat-value">${data.overdue}</div>
+      <div class="stat-sub">Cần xử lý gấp</div>
+    </div>
+  </div>
+
+  <div style="margin-bottom:12px">
+    <div style="font-size:13px;font-weight:600;margin-bottom:10px">Tiến độ tổng thể</div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)">
+      <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:12px;color:var(--text2)">
+        <span>Hoàn thành <strong style="color:var(--green)">${data.done}/${data.total}</strong></span>
+        <span>${Math.round(data.done/data.total*100)||0}%</span>
+      </div>
+      <div style="background:var(--surface2);border-radius:6px;height:10px;overflow:hidden">
+        <div style="width:${Math.round(data.done/data.total*100)||0}%;height:100%;background:linear-gradient(90deg,var(--green-mid),var(--green));border-radius:6px;transition:width 0.5s"></div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div style="font-size:13px;font-weight:600;margin-bottom:10px">Sắp đến hạn</div>
+    ${data.upcoming.length === 0
+      ? '<p style="color:var(--text3);font-size:13px">Không có việc nào sắp đến hạn.</p>'
+      : data.upcoming.map(t => `
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 16px;margin-bottom:8px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow)">
+        <div style="width:8px;height:8px;border-radius:50%;background:${t._overdue?'var(--red)':'var(--amber)'};flex-shrink:0"></div>
+        <div style="flex:1">
+          <div style="font-weight:500;font-size:13px">${t['Công việc']}</div>
+          <div style="font-size:11px;color:var(--text3);margin-top:2px">${t['Đầu mối xử lý']||'Chưa giao'}</div>
+        </div>
+        <div style="font-size:12px;color:${t._overdue?'var(--red)':'var(--text2)'};font-weight:${t._overdue?'600':'400'}">${t['Deadline']}</div>
+      </div>`).join('')}
+  </div>`;
+}
+
+// ---- TASK TABLE ----
+let filterStatus = 'all', searchQ = '';
+
+async function renderTasks(c, sheetKey) {
+  c.innerHTML = '<div class="loading"><div class="spinner"></div> Đang tải...</div>';
+  const sheetName = SHEET_MAP[sheetKey] || sheetKey;
+  let data = await apiFetch({ action: 'getTasks', sheet: sheetName });
+  if (!data) data = DEMO.tasks;
+  state.tasks = data; state.editSheet = sheetName;
+  renderTasksHtml(c, data, sheetKey);
+}
+
+function renderTasksHtml(c, data, sheetKey) {
+  const filtered = data.filter(t => {
+    const q = searchQ.toLowerCase();
+    const matchQ = !q ||
+      (t['Công việc']||'').toLowerCase().includes(q) ||
+      (t['Đầu mối xử lý']||'').toLowerCase().includes(q);
+    const st = t['Trạng thái'] || '';
+    const matchF = filterStatus === 'all' ||
+      (filterStatus === 'done'     && st === 'Hoàn thành') ||
+      (filterStatus === 'doing'    && st === 'Đang làm')   ||
+      (filterStatus === 'todo'     && st === 'Chưa làm')   ||
+      (filterStatus === 'overdue'  && t._overdue);
+    return matchQ && matchF;
+  });
+
+  c.innerHTML = `
+  <div class="tabs">
+    ${[['all','Tất cả'],['doing','Đang làm'],['todo','Chưa làm'],['done','Hoàn thành'],['overdue','Quá hạn']]
+      .map(([k,l]) => `<div class="tab ${filterStatus===k?'active':''}" onclick="setFilter('${k}','${sheetKey}')">${l}</div>`).join('')}
+  </div>
+  <div class="table-wrap">
+    <div class="table-header">
+      <div class="search-box">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" stroke-width="1.8"/><line x1="21" y1="21" x2="16.65" y2="16.65" stroke-width="1.8"/></svg>
+        <input type="text" placeholder="Tìm công việc, đầu mối..." value="${searchQ}"
+          oninput="searchQ=this.value;renderTasksHtml(document.getElementById('content'),state.tasks,'${sheetKey}')">
+      </div>
+      <div style="font-size:12px;color:var(--text3)">${filtered.length} / ${data.length} công việc</div>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:40px">#</th>
+          <th>Công việc</th>
+          <th>Đầu mối</th>
+          <th>Deadline</th>
+          <th>Tiến độ</th>
+          <th>Trạng thái</th>
+          <th style="width:80px"></th>
+        </tr>
+      </thead>
+      <tbody>
+        ${filtered.length === 0 ? `<tr><td colspan="7"><div class="empty-state">
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke-width="1.5"/><path stroke-width="1.5" d="M8 15s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg>
+          Không có công việc nào
+        </div></td></tr>` :
+        filtered.map(t => {
+          const st   = t['Trạng thái'] || 'Chưa làm';
+          const pct  = parseInt(t['Cập nhật tiến độ']) || 0;
+          const name = (t['Đầu mối xử lý']||'?').trim();
+          const initials = name.split(' ').slice(-2).map(w=>w[0]).join('').toUpperCase().slice(0,2);
+          const ci   = COLORS[name.charCodeAt(0) % COLORS.length];
+          const dl   = t['Deadline'] || '';
+          const late = t._overdue;
+          return `<tr>
+            <td style="color:var(--text3);font-size:12px">${t['STT']||''}</td>
+            <td>
+              <div class="task-name">${t['Công việc']||''}</div>
+              ${t['Ghi chú']?`<div class="task-note">${t['Ghi chú']}</div>`:''}
+            </td>
+            <td>
+              <div class="avatar-row">
+                <div class="avatar" style="background:${ci}22;color:${ci}">${initials}</div>
+                <span style="font-size:12px">${name}</span>
+              </div>
+            </td>
+            <td style="font-size:12px;color:${late?'var(--red)':'var(--text2)'};font-weight:${late?600:400}">
+              ${dl}${late?' ⚠':''}
+            </td>
+            <td>
+              <div class="prog-wrap">
+                <div class="prog-bar"><div class="prog-fill ${late?'late':''}" style="width:${pct}%"></div></div>
+                <span class="prog-pct">${pct}%</span>
+              </div>
+            </td>
+            <td>${badgeHtml(st)}</td>
+            <td>
+              <div class="row-actions">
+                <div class="icon-btn" onclick="openEditModal(${t._row})" title="Chỉnh sửa">
+                  <svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-width="2" d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path stroke-width="2" d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                </div>
+                <div class="icon-btn" style="color:var(--red)" onclick="deleteTask(${t._row})" title="Xóa">
+                  <svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24"><polyline stroke-width="2" points="3 6 5 6 21 6"/><path stroke-width="2" d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6m5 0V4h4v2"/></svg>
+                </div>
+              </div>
+            </td>
+          </tr>`;
+        }).join('')}
+      </tbody>
+    </table>
+  </div>`;
+}
+
+function setFilter(f, sheetKey) {
+  filterStatus = f;
+  renderTasksHtml(document.getElementById('content'), state.tasks, sheetKey);
+}
+
+function badgeHtml(st) {
+  const map = { 'Hoàn thành':'badge-done', 'Đang làm':'badge-doing', 'Chưa làm':'badge-todo' };
+  return `<span class="badge ${map[st]||'badge-todo'}">${st}</span>`;
+}
+
+// ---- INCIDENTS ----
+async function renderIncidents(c) {
+  c.innerHTML = '<div class="loading"><div class="spinner"></div> Đang tải...</div>';
+  let data = await apiFetch({ action: 'getTasks', sheet: 'Sự cố hàng ngày' });
+  if (!data) data = DEMO.incidents;
+  const lvlCls = { 'Cao':'cao', 'Trung bình':'trung', 'Thấp':'thap' };
+  c.innerHTML = data.length === 0
+    ? '<div class="empty-state"><p>Không có sự cố nào.</p></div>'
+    : data.map(i => `
+      <div class="incident-card">
+        <div class="incident-dot ${lvlCls[i['Mức độ']]||'trung'}"></div>
+        <div style="flex:1">
+          <div style="font-weight:500;font-size:13px">${i['Mô tả']||i['Công việc']||''}</div>
+          <div style="font-size:11px;color:var(--text3);margin-top:3px">
+            ${i['Người báo cáo']||i['Đầu mối xử lý']||''}
+            ${i['Thời gian']||i['Deadline']?` · ${i['Thời gian']||i['Deadline']}`:''}
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+          ${i['Mức độ'] ? `<span class="badge ${i['Mức độ']==='Cao'?'badge-late':i['Mức độ']==='Thấp'?'badge-done':'badge-mid'}">${i['Mức độ']}</span>` : ''}
+          ${i['Trạng thái'] ? badgeHtml(i['Trạng thái']==='Đã xử lý'?'Hoàn thành':i['Trạng thái']==='Đang xử lý'?'Đang làm':'Chưa làm') : ''}
+        </div>
+      </div>`).join('');
+}
+
+// ---- MEMBERS ----
+async function renderMembers(c) {
+  c.innerHTML = '<div class="loading"><div class="spinner"></div> Đang tải...</div>';
+  let data = await apiFetch({ action: 'getMembers' });
+  if (!data || data.length === 0) data = DEMO.members;
+  c.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px">
+    ${data.map(m => {
+      const name = m['Tên']||m['Họ tên']||'?';
+      const initials = name.split(' ').slice(-2).map(w=>w[0]).join('').toUpperCase().slice(0,2);
+      const ci = COLORS[name.charCodeAt(0) % COLORS.length];
+      return `<div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+          <div class="avatar" style="width:36px;height:36px;font-size:14px;background:${ci}22;color:${ci}">${initials}</div>
+          <div>
+            <div style="font-weight:600;font-size:13px">${name}</div>
+            <div style="font-size:11px;color:var(--text3)">${m['Chức vụ']||''}</div>
+          </div>
+        </div>
+        ${m['Email']?`<div style="font-size:12px;color:var(--blue)">${m['Email']}</div>`:''}
+      </div>`;
+    }).join('')}
+  </div>`;
+}
+
+// ---- SETTINGS ----
+function renderSettings(c) {
+  c.innerHTML = `
+  <div style="max-width:520px">
+    <div class="table-wrap" style="padding:20px">
+      <h3 style="font-size:14px;font-weight:600;margin-bottom:14px">Kết nối Google Apps Script</h3>
+      <div class="field" style="margin-bottom:12px">
+        <label>Apps Script Web App URL</label>
+        <input type="text" id="s-url" value="${API_URL === 'YOUR_SCRIPT_URL' ? '' : API_URL}"
+          placeholder="https://script.google.com/macros/s/.../exec" style="width:100%">
+      </div>
+      <button class="btn btn-primary" onclick="saveSettings()">Lưu & kiểm tra kết nối</button>
+      <p style="font-size:11px;color:var(--text3);margin-top:10px">
+        Sau khi lưu, tải lại trang để áp dụng. URL lưu trong localStorage trình duyệt.
+      </p>
+    </div>
+
+    <div class="table-wrap" style="padding:20px;margin-top:12px">
+      <h3 style="font-size:14px;font-weight:600;margin-bottom:10px">Hướng dẫn triển khai</h3>
+      <ol style="font-size:13px;color:var(--text2);line-height:2;padding-left:18px">
+        <li>Mở Google Sheets → <strong>Extensions → Apps Script</strong></li>
+        <li>Dán nội dung <code>Code.gs</code> vào editor</li>
+        <li>Click <strong>Deploy → New deployment → Web App</strong></li>
+        <li>Execute as: <strong>Me</strong> | Access: <strong>Anyone</strong></li>
+        <li>Copy URL và dán vào ô trên</li>
+      </ol>
+    </div>
+  </div>`;
+
+  const saved = localStorage.getItem('ql_nhom_api_url');
+  if (saved) document.getElementById('s-url').value = saved;
+}
+
+function saveSettings() {
+  const url = document.getElementById('s-url').value.trim();
+  if (!url) { toast('Nhập URL trước', 'error'); return; }
+  localStorage.setItem('ql_nhom_api_url', url);
+  toast('Đã lưu! Tải lại trang để kết nối.', 'success');
+}
+
+// Load saved URL on start
+(function() {
+  const saved = localStorage.getItem('ql_nhom_api_url');
+  if (saved && API_URL === 'YOUR_SCRIPT_URL') {
+    // Dynamically update – user would need to refresh; just inform
+    console.log('Saved API URL found:', saved, '— replace YOUR_SCRIPT_URL in the script to use it.');
+  }
+})();
+
+// ---- MODAL ----
+function openAddModal() {
+  state.editRow = null;
+  document.getElementById('modal-title').textContent = 'Thêm công việc mới';
+  document.getElementById('f-name').value = '';
+  document.getElementById('f-owner').value = '';
+  document.getElementById('f-deadline').value = '';
+  document.getElementById('f-status').value = 'Chưa làm';
+  document.getElementById('f-progress').value = 0;
+  document.getElementById('f-pct-val').textContent = '0%';
+  document.getElementById('f-note').value = '';
+  document.getElementById('modal-overlay').classList.add('open');
+  document.getElementById('f-name').focus();
+}
+
+function openEditModal(row) {
+  const t = state.tasks.find(x => x._row === row);
+  if (!t) return;
+  state.editRow = row;
+  document.getElementById('modal-title').textContent = 'Chỉnh sửa công việc';
+  document.getElementById('f-name').value    = t['Công việc']||'';
+  document.getElementById('f-owner').value   = t['Đầu mối xử lý']||'';
+  const dl = t['Deadline']||'';
+  if (dl) {
+    const p = dl.split('/');
+    if (p.length===3) document.getElementById('f-deadline').value = `${p[2]}-${p[1].padStart(2,'0')}-${p[0].padStart(2,'0')}`;
+  }
+  document.getElementById('f-status').value  = t['Trạng thái']||'Chưa làm';
+  const pct = parseInt(t['Cập nhật tiến độ'])||0;
+  document.getElementById('f-progress').value = pct;
+  document.getElementById('f-pct-val').textContent = pct + '%';
+  document.getElementById('f-note').value    = t['Ghi chú']||'';
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function closeModal(e) {
+  if (e && e.target !== document.getElementById('modal-overlay')) return;
+  document.getElementById('modal-overlay').classList.remove('open');
+}
+
+async function saveTask() {
+  const name = document.getElementById('f-name').value.trim();
+  if (!name) { toast('Nhập tên công việc', 'error'); return; }
+
+  const dlRaw = document.getElementById('f-deadline').value;
+  let dlFmt = '';
+  if (dlRaw) {
+    const [y,m,d] = dlRaw.split('-');
+    dlFmt = `${d}/${m}/${y}`;
+  }
+  const payload = {
+    congViec:   name,
+    dauMoi:     document.getElementById('f-owner').value.trim(),
+    deadline:   dlFmt,
+    trangThai:  document.getElementById('f-status').value,
+    tienDo:     parseInt(document.getElementById('f-progress').value),
+    ghiChu:     document.getElementById('f-note').value.trim(),
+    sheet:      state.editSheet,
+  };
+
+  if (state.editRow) {
+    payload.action = 'updateTask'; payload.row = state.editRow;
+  } else {
+    payload.action = 'addTask';
+  }
+
+  const res = await apiPost(payload);
+  if (res && res.success !== false) {
+    toast(state.editRow ? 'Đã cập nhật công việc' : 'Đã thêm công việc mới', 'success');
+    document.getElementById('modal-overlay').classList.remove('open');
+    refreshPage();
+  } else {
+    toast(res?.error || 'Có lỗi xảy ra', 'error');
+  }
+}
+
+async function deleteTask(row) {
+  if (!confirm('Xóa công việc này?')) return;
+  const res = await apiPost({ action: 'deleteTask', row, sheet: state.editSheet });
+  if (res && res.success !== false) { toast('Đã xóa', 'success'); refreshPage(); }
+  else toast(res?.error || 'Lỗi khi xóa', 'error');
+}
+
+// ---- TOAST ----
+function toast(msg, type='') {
+  const wrap = document.getElementById('toasts');
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+
+// ---- KEYBOARD ----
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') document.getElementById('modal-overlay').classList.remove('open');
+});
+</script>
+</body>
+</html>
